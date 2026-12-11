@@ -252,7 +252,8 @@ function paintCan(p: Product, aspect: number, scale: number) {
   const runner = `LUMA  ·  THE REFRESHMENT SPECTRUM  ·  ${categoryById[p.category].name.toUpperCase()}  ·  `
   ctx.letterSpacing = '6px'
   const rw = ctx.measureText(runner).width
-  const reps = Math.max(1, Math.round(w / rw))
+  // whole copies only, spread evenly, so the strip never runs into itself where it wraps
+  const reps = Math.max(1, Math.floor(w / rw))
   const step = w / reps
   for (let i = 0; i < reps; i++) ctx.fillText(runner, i * step + 10, 33)
   ctx.letterSpacing = '0px'

@@ -197,7 +197,7 @@ This demo is built to collect nothing.
   | --- | --- | --- |
   | `localStorage` | `luma-demo` | Bag, favourites, compare list, recently viewed drinks, sound on/off |
   | `sessionStorage` | `luma-poured` | Whether the intro animation has already played this session |
-  | Cache Storage | `luma-shots-v2` | Product "photos" rendered on your device from the 3D models |
+  | Cache Storage | `luma-shots-v3` | Product "photos" rendered on your device from the 3D models |
 
 - **Clearing it.** Clearing site data for the page in the browser settings
   removes all of the above.
