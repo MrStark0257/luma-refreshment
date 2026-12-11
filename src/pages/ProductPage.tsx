@@ -13,6 +13,7 @@ import { ProductCard } from '../components/ProductCard'
 import { Icon } from '../components/Icon'
 import { RecentStrip } from '../components/RecentStrip'
 import NotFound from './NotFound'
+import { Bubbles, WaveEdge } from '../components/Liquid'
 import { hasWebGL, isMobileView } from '../lib/webgl'
 
 const ProductViewer = lazy(() => import('../three/ProductViewer'))
@@ -53,9 +54,10 @@ export default function ProductPage() {
   const s = p.sizes[size]
 
   return (
-    <div className="pdp" style={{ '--p-liquid': p.colors.liquid, '--p-wash': mix(p.colors.liquid, '#fff', 0.6) } as React.CSSProperties}>
+    <div className="pdp" style={{ '--p-liquid': p.colors.liquid, '--p-wash': mix(p.colors.liquid, '#fff', 0.3) } as React.CSSProperties}>
       <section className="pdp-hero">
         <div className="pdp-visual noise">
+          {p.fizz >= 0.5 && <Bubbles count={16} />}
           <div className="pdp-ring" />
           <span className="pdp-bigname display" aria-hidden>
             {p.name.split(' ')[0]}
@@ -74,6 +76,7 @@ export default function ProductPage() {
               <Icon name="arrow-left" size={14} /> drag to turn <Icon name="arrow" size={14} />
             </span>
           )}
+          <WaveEdge />
         </div>
 
         <div className="pdp-info">

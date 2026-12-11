@@ -9,6 +9,7 @@ import { hasWebGL, isMobileView } from '../lib/webgl'
 import { VesselArt } from '../components/VesselArt'
 import { GarnishArt } from '../components/GarnishArt'
 import { Icon } from '../components/Icon'
+import { playBloop, playFizz, playPour } from '../lib/sound'
 
 const MixScene = lazy(() => import('../three/MixScene'))
 
@@ -82,15 +83,20 @@ export default function MixLab() {
   }, [c.accent, c.deep, c.liquid, setTheme])
 
   const set = (patch: Partial<Mix>) => setM((x) => ({ ...x, ...patch }))
-  const toggleFlavour = (i: number) =>
-    setM((x) => {
-      if (x.flavours.includes(i)) return { ...x, flavours: x.flavours.filter((f) => f !== i) }
-      if (x.flavours.length >= MAX_FLAVOURS) {
-        say(`Up to ${MAX_FLAVOURS} flavours. Remove one first.`)
-        return x
-      }
-      return { ...x, flavours: [...x.flavours, i] }
-    })
+  // side effects (sound, toast) stay outside the state updater, which React may run twice
+  const toggleFlavour = (i: number) => {
+    if (m.flavours.includes(i)) {
+      playBloop(-5)
+      setM((x) => ({ ...x, flavours: x.flavours.filter((f) => f !== i) }))
+      return
+    }
+    if (m.flavours.length >= MAX_FLAVOURS) {
+      say(`Up to ${MAX_FLAVOURS} flavours. Remove one first.`)
+      return
+    }
+    playBloop((i % 8) - 2) // each flavour drops at its own pitch
+    setM((x) => (x.flavours.includes(i) || x.flavours.length >= MAX_FLAVOURS ? x : { ...x, flavours: [...x.flavours, i] }))
+  }
 
   const share = async () => {
     const url = `${location.origin}${location.pathname}#/mix-lab?m=${code}`
@@ -157,6 +163,8 @@ export default function MixLab() {
                 aria-pressed={i === m.base}
                 onClick={() => {
                   if (i === m.base) return
+                  if (BASES[i].fizz > 0) playFizz(0.7)
+                  else playPour()
                   set({ base: i })
                   setPourKey((k) => k + 1)
                 }}

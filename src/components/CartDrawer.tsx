@@ -75,8 +75,8 @@ export function CartDrawer() {
             <ul className="drawer-list">
               {cart.map((l) => {
                 const p = findProduct(l.id)
-                if (!p) return null
-                const s = p.sizes[l.size]
+                const s = p?.sizes[l.size]
+                if (!p || !s) return null
                 return (
                   <li key={`${l.id}:${l.size}`} className="drawer-item">
                     <Link

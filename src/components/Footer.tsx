@@ -1,15 +1,26 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CATEGORIES, ZONES } from '../data/catalog'
 import { useStore } from '../store/useStore'
 import { scrollToTop } from '../lib/smoothScroll'
 import { Icon } from './Icon'
+import { SoundToggle } from './Delight'
+import { productById } from '../data/catalog'
 
 export function Footer() {
   const say = useStore((s) => s.say)
   const [email, setEmail] = useState('')
   const [joined, setJoined] = useState(false)
   const word = useRef<HTMLDivElement>(null)
+  // the big LUMA fills like a glass, with the last drink you looked at
+  const last = useStore((s) => (s.recent[0] ? productById[s.recent[0]] : undefined))
+  useEffect(() => {
+    const el = word.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver(([e]) => el.classList.toggle('is-full', e.isIntersecting), { threshold: 0.35 })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
 
   // letters swell near the cursor (desktop)
   const onMove = (e: React.PointerEvent) => {
@@ -102,7 +113,14 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="footer-word display" ref={word} onPointerMove={onMove} onPointerLeave={onLeave} aria-hidden>
+      <div
+        className="footer-word display"
+        ref={word}
+        onPointerMove={onMove}
+        onPointerLeave={onLeave}
+        style={last ? ({ '--fill': last.colors.accent } as React.CSSProperties) : undefined}
+        aria-hidden
+      >
         {'LUMA'.split('').map((ch, i) => (
           <span key={i} style={{ '--c': ZONES[i + 1].accent } as React.CSSProperties}>
             {ch}
@@ -110,8 +128,15 @@ export function Footer() {
         ))}
       </div>
 
+      {last && (
+        <p className="container serif footer-filled" style={{ '--fill': last.colors.accent } as React.CSSProperties}>
+          topped up with <b>{last.name}</b>, the last drink you looked at
+        </p>
+      )}
+
       <div className="container footer-legal">
         <span>© {new Date().getFullYear()} LUMA Refreshment Co. A demo storefront: fictional brand, no real orders.</span>
+        <SoundToggle withLabel />
         <button className="footer-top" onClick={() => scrollToTop(false)}>
           Back to top ↑
         </button>

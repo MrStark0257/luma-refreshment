@@ -12,7 +12,7 @@ const queue: string[] = []
 const checking = new Set<string>()
 
 /** Bump when the 3D products change, so old photos are retaken. */
-const VERSION = 'v2'
+const VERSION = 'v3'
 const CACHE = `luma-shots-${VERSION}`
 const keyOf = (id: string) => `/__luma-shot/${VERSION}/${encodeURIComponent(id)}`
 const hasCache = () => typeof caches !== 'undefined' && window.isSecureContext

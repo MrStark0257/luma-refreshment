@@ -196,7 +196,7 @@ export const PRODUCTS: Product[] = [
     garnish: ['yuzu', 'leaf', 'ice'],
     sizes: sz(330, 79),
     nutrition: { kcal: 6, sugar: 1, caffeine: 0 },
-    tags: ['zero-sugar', 'vegan', 'sparkling', 'no-caffeine'],
+    tags: ['vegan', 'sparkling', 'no-caffeine'],
     fizz: 0.9,
     rating: 4.6,
   },

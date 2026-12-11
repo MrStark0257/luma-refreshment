@@ -15,10 +15,10 @@
   inset: 0;
   z-index: -3;
   background:
-    radial-gradient(45% 55% at 62% 52%, #fff 0%, transparent 70%),
-    radial-gradient(80% 70% at 100% 100%, color-mix(in srgb, var(--h-liquid) 80%, #fff), transparent 70%),
-    radial-gradient(60% 60% at 0% 0%, color-mix(in srgb, var(--h-liquid) 60%, #fff), transparent 70%),
-    linear-gradient(160deg, color-mix(in srgb, var(--h-liquid) 22%, #f4f7f6), color-mix(in srgb, var(--h-liquid) 45%, #f4f7f6));
+    radial-gradient(32% 40% at 62% 52%, rgba(255, 255, 255, 0.5) 0%, transparent 70%),
+    radial-gradient(80% 70% at 100% 100%, var(--h-liquid), transparent 70%),
+    radial-gradient(60% 60% at 0% 0%, color-mix(in srgb, var(--h-liquid) 85%, #fff), transparent 70%),
+    linear-gradient(160deg, color-mix(in srgb, var(--h-liquid) 48%, #f4f7f6), color-mix(in srgb, var(--h-liquid) 72%, #f4f7f6));
   transition: background 1s;
 }
 .hero-blob {
@@ -28,7 +28,7 @@
   height: 46vmax;
   border-radius: 50%;
   filter: blur(60px);
-  opacity: 0.55;
+  opacity: 0.7;
   transition: background-color 1.2s;
 }
 .hero-blob-a {
@@ -36,7 +36,7 @@
   left: -14vmax;
   bottom: -20vmax;
   animation: drift 18s ease-in-out infinite alternate;
-  opacity: 0.28;
+  opacity: 0.36;
 }
 .hero-blob-b {
   background: var(--h-liquid);
@@ -163,7 +163,7 @@
   letter-spacing: 0.08em;
 }
 .hero-title {
-  font-size: clamp(40px, 5.2vw, 78px);
+  font-size: clamp(40px, 6vw, 96px);
   margin: 0 0 16px;
 }
 .hero-title .serif {
@@ -538,7 +538,7 @@
 
 .promise {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
   padding-top: clamp(80px, 10vw, 140px);
 }
@@ -548,21 +548,32 @@
   gap: 10px;
   padding: 28px 24px;
   border-radius: 24px;
-  background: #fff;
-  border: 1px solid rgba(11, 18, 32, 0.06);
+  /* the dark band: gives the light page a heavy moment */
+  background:
+    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 60%),
+    var(--color-night);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 30px 60px -36px rgba(11, 18, 32, 0.7);
 }
 .promise-item strong {
   font-size: clamp(38px, 4.6vw, 64px);
   color: var(--accent);
-  filter: brightness(0.85);
   transition: color 0.8s;
 }
 .promise-item span {
   font-weight: 600;
+  color: rgba(255, 255, 255, 0.78);
 }
 @media (max-width: 800px) {
   .promise {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .promise-item {
+    padding: 24px 18px;
+  }
+  .promise-item strong {
+    font-size: clamp(28px, 8.5vw, 38px);
   }
 }
 
@@ -735,7 +746,7 @@
   overflow: hidden;
   isolation: isolate;
   background:
-    radial-gradient(50% 50% at 50% 55%, #fff, transparent 70%),
+    radial-gradient(34% 36% at 50% 55%, rgba(255, 255, 255, 0.55), transparent 70%),
     radial-gradient(90% 80% at 50% 100%, var(--p-liquid), var(--p-wash));
   min-height: 560px;
 }
@@ -1033,6 +1044,9 @@
   padding-bottom: 70px;
   background: linear-gradient(180deg, var(--w0), var(--w1));
   overflow: hidden;
+}
+.coll:not(.is-dark) .coll-hero {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--w1) 75%, var(--a)), color-mix(in srgb, var(--w1) 55%, var(--a)));
 }
 .coll.is-dark .coll-hero {
   color: #fff;
@@ -1593,6 +1607,38 @@
 }
 .spec.is-dark .spec-giant {
   opacity: 0.2;
+}
+
+/* Dual-tone zones: deep shade of the zone colour replaces black */
+.spec.is-duo .spec-ui {
+  color: var(--duo-deep);
+  transition: color 0.6s;
+}
+.spec.is-duo .muted {
+  color: color-mix(in srgb, var(--duo-deep) 72%, transparent);
+}
+.spec.is-duo .chip,
+.spec.is-duo .btn-ghost {
+  background: rgba(255, 255, 255, 0.5);
+  border-color: color-mix(in srgb, var(--duo-deep) 22%, transparent);
+  color: var(--duo-deep);
+}
+.spec.is-duo .btn-primary {
+  background: var(--duo-deep);
+}
+.spec.is-duo .spec-feature {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.4));
+  border-color: rgba(255, 255, 255, 0.75);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 24px 60px -30px color-mix(in srgb, var(--duo-deep) 55%, transparent);
+}
+.spec.is-duo .spec-giant {
+  color: var(--duo-deep);
+  opacity: 0.09;
+}
+.spec.is-duo .spec-rail-track {
+  background: color-mix(in srgb, var(--duo-deep) 18%, transparent);
 }
 
 @media (max-width: 900px) {
@@ -2837,5 +2883,19 @@
   }
   .pour-meter {
     margin-bottom: 3vh;
+  }
+}
+
+/* Hero, desktop: copy sits at the vertical centre instead of the bottom edge */
+@media (min-width: 901px) {
+  .hero-ui {
+    min-height: max(640px, 100svh);
+    grid-template-rows: 1fr auto;
+  }
+  .hero-copy {
+    align-self: center;
+  }
+  .hero-side {
+    align-self: end;
   }
 }

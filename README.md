@@ -43,6 +43,9 @@ you can scroll through, spin, pour and mix.
   checkout.
 - **Product photos from the 3D models.** Shop cards and lists show snapshots of
   the same 3D drinks, taken in the browser and cached, so every page matches.
+- **Liquid feel everywhere.** Page changes wash over like liquid, heroes end in
+  a moving wave, added drinks fly into the bag as a coloured drop, and optional
+  sound (off by default).
 - **Responsive and light.** Tested at phone, tablet and desktop sizes. The 3D
   chunk is lazy-loaded, canvases pause when off-screen, and resolution adapts
   to the frame rate. Without WebGL, everything falls back to SVG artwork.
@@ -98,9 +101,10 @@ The site uses hash routing, so it runs on any static host without server rules.
 | --- | --- |
 | App | React 19, TypeScript, React Router |
 | 3D | three.js, React Three Fiber, drei, custom GLSL shaders |
-| Motion | GSAP + ScrollTrigger, Lenis smooth scroll |
+| Motion | GSAP + ScrollTrigger, Lenis smooth scroll, Web Animations API |
 | Styling | Tailwind CSS v4 tokens + hand-written CSS |
 | State | zustand (saved to `localStorage`) |
+| Sound | Web Audio API (synthesised, no audio files) |
 | Build | Vite |
 | Fonts | Unbounded, Manrope, Instrument Serif (self-hosted via Fontsource) |
 
@@ -109,9 +113,12 @@ The site uses hash routing, so it runs on any static host without server rules.
 ```text
 src/
 ├── data/         31 products, 10 categories, 6 zones, Mix Lab options
-├── store/        bag, favourites, compare, recently viewed, theme, toasts
-├── lib/          smooth scroll, product photo cache, colour and format helpers
-├── components/   nav, cards, quick view, compare, cart drawer, Spectrum, stages
+├── store/        bag, favourites, compare, recently viewed, theme, toasts, sound setting
+├── lib/          smooth scroll, product photo cache, colour and format helpers,
+│                 sound.ts (interface sounds)
+├── components/   nav, cards, quick view, compare, cart drawer, Spectrum, stages,
+│                 Delight.tsx (page wipe, fly-to-bag drop, cursor, sound toggle),
+│                 Liquid.tsx (wave edges, rising bubbles)
 ├── pages/        Home, Shop, Product, Collection, Mix Lab, About, Contact, Checkout
 ├── three/        the 3D layer
 │   ├── profiles.ts     vessel shapes (can, slim can, bottle, jar, cup, glass, coupe)
@@ -125,7 +132,8 @@ src/
 │   ├── Pour.tsx        pour stream and filling glass
 │   ├── MixScene.tsx    Mix Lab glass
 │   └── ShotStudio.tsx  takes product photos for cards
-└── styles/       tokens, layout, components, pages
+└── styles/       tokens, layout, components, pages,
+                  delight.css (transitions, waves, bubbles, cursor, footer fill)
 ```
 
 ## How it works
@@ -138,21 +146,81 @@ src/
 - **Product photos.** A hidden canvas photographs each 3D drink once and keeps the
   image in the browser cache. If you change how products look, bump `VERSION` in
   `src/lib/shots.ts` so the photos are retaken.
+- **Safe saved data.** What's saved in the browser is checked on load, so an old
+  or broken bag item can't break a page. The page theme only updates when a
+  colour actually changes, which keeps scrolling smooth.
+
+## Design system
+
+- **Dual-tone colour.** Each Spectrum zone pairs a deep shade of its own colour
+  (used for text and buttons instead of black) with a two-hue background blend,
+  e.g. Still: forest green on mint → soft lime. Zone pairs live in `DUO` in
+  `components/Spectrum.tsx`; Charge keeps its dark stage.
+- **Drink colours drive the page.** Every product has `liquid`, `accent` and
+  `deep` colours. They tint its card, product page, quick view and the area
+  below the fold, and set the page accent while it is on screen.
+- **Depth.** Cards have a thin edge and a layered shadow tinted with the drink's
+  colour; the "promise" strip on the home page is a dark band.
+
+## Interaction details
+
+| Feature | What happens |
+| --- | --- |
+| Page transitions | Two liquid layers (accent, then deep) lift away with a wave edge on every page change |
+| Wave edges | Coloured heroes end in a slowly moving wave that flows into the next section |
+| Add to bag | A drop in the drink's colour flies from the click to the bag, which fills with that colour |
+| Headlines | Large headings swell from thin to bold (variable font weight) as they appear |
+| Cursor companion | Desktop mouse only: a droplet trails the cursor and reads View, Drag or + over cards, 3D drinks and add buttons. The system cursor stays visible |
+| Bubbles | Rise through Fizz and Charge, and on sparkling drinks' product pages |
+| Living footer | The giant LUMA fills like a glass with the colour of the last drink you viewed |
+| Sound | **Off by default.** Toggle in the nav (desktop) or footer (all screens). Drop and fizz on add to bag; Mix Lab flavours and bases have their own sounds |
+
+**Accessibility.** With "reduce motion" turned on in the operating system, the
+page wipe, flying drop, bubbles, wave movement and headline animation are
+switched off; colours and layout stay the same. Sound never plays unless the
+visitor turns it on.
+
+## Privacy
+
+This demo is built to collect nothing.
+
+- **No network requests.** The site makes no calls to any server, API or
+  third-party service. Fonts are bundled with the site (Fontsource), and the
+  contact page map is an SVG illustration, not a map service.
+- **No tracking.** No analytics, advertising or tracking scripts, and no cookies.
+- **Forms keep nothing.** The contact form, newsletter sign-up and checkout only
+  validate what is typed and show a confirmation. Nothing is sent or saved, and
+  no payment details are ever asked for.
+- **What stays in your browser** (on your own device only, never sent anywhere):
+
+  | Storage | Key | Contents |
+  | --- | --- | --- |
+  | `localStorage` | `luma-demo` | Bag, favourites, compare list, recently viewed drinks, sound on/off |
+  | `sessionStorage` | `luma-poured` | Whether the intro animation has already played this session |
+  | Cache Storage | `luma-shots-v3` | Product "photos" rendered on your device from the 3D models |
+
+- **Clearing it.** Clearing site data for the page in the browser settings
+  removes all of the above.
+
+If you fork or deploy this project, keep it that way: do not add analytics,
+embeds or remote fonts without updating this section and telling visitors.
 
 ## Deploy
 
-```bash
-npm run build
-```
+Pushing to `main` deploys automatically to GitHub Pages
+(`.github/workflows/deploy.yml`): the workflow runs `npm ci` and
+`npm run build`, then publishes `dist/`. Turn it on under
+**Settings → Pages → Source: GitHub Actions**.
 
-Upload the `dist/` folder to any static host: Netlify, Vercel, GitHub Pages,
-Cloudflare Pages or S3.
+To host elsewhere, run `npm run build` and upload the `dist/` folder to any
+static host: Netlify, Vercel, Cloudflare Pages or S3.
 
 ## Browser support
 
-Tested in Chromium-based browsers at 375, 768, 914, 1100 and 1440 px widths.
-Without WebGL every 3D scene shows its SVG illustration instead. Not yet tested
-on Safari or on real phones.
+Tested in Chromium-based browsers at 375, 768, 914, 1100, 1440 and 1920 px
+widths. Without WebGL every 3D scene shows its SVG illustration instead. Not yet
+tested on Safari or on real phones: with 3D, smooth scrolling and the animation
+layer running together, mid-range phones are the main thing to check.
 
 ## Contributors
 

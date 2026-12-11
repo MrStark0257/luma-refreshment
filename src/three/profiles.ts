@@ -47,6 +47,39 @@ function coupeBowl(): [number, number][] {
   return pts
 }
 
+/**
+ * Round every corner of a profile with a small curve (a quadratic Bezier
+ * fillet), so shoulders, necks and bases read as smooth curves instead of
+ * straight pieces. Straight runs stay straight and the ends are kept, so
+ * the shape never bulges past its original outline.
+ */
+function smooth(pts: [number, number][], k = 0.5, steps = 8): [number, number][] {
+  if (pts.length < 3) return pts
+  const out: [number, number][] = [pts[0]]
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [ax, ay] = pts[i - 1]
+    const [bx, by] = pts[i]
+    const [cx, cy] = pts[i + 1]
+    const la = Math.hypot(ax - bx, ay - by)
+    const lc = Math.hypot(cx - bx, cy - by)
+    // at most half of each neighbouring piece, so two curves never overlap
+    const d = Math.min(la * k, lc * k, 0.12)
+    if (d <= 1e-4) {
+      out.push(pts[i])
+      continue
+    }
+    const p0: [number, number] = [bx + ((ax - bx) / la) * d, by + ((ay - by) / la) * d]
+    const p1: [number, number] = [bx + ((cx - bx) / lc) * d, by + ((cy - by) / lc) * d]
+    for (let s = 0; s <= steps; s++) {
+      const t = s / steps
+      const u = 1 - t
+      out.push([u * u * p0[0] + 2 * u * t * bx + t * t * p1[0], u * u * p0[1] + 2 * u * t * by + t * t * p1[1]])
+    }
+  }
+  out.push(pts[pts.length - 1])
+  return out
+}
+
 const scaleR = (pts: [number, number][], k: number, dy = 0): [number, number][] =>
   pts.map(([r, y]) => [Math.max(0.001, r * k), y + dy])
 
@@ -184,6 +217,11 @@ export const PROFILES: Record<Vessel, Profile> = {
     bubbleY0: 0.12,
   },
 }
+
+// round the corners of every clear vessel (before the liquid volumes are derived)
+for (const key of ['bottle', 'glass', 'cup', 'jar'] as const) PROFILES[key].outer = smooth(PROFILES[key].outer)
+PROFILES.cup.dome = smooth(PROFILES.cup.dome!)
+PROFILES.coupe.foot = smooth(PROFILES.coupe.foot!)
 
 // liquid volumes: the shell pulled in a little
 PROFILES.bottle.inner = scaleR(PROFILES.bottle.outer, 0.93, 0.03)

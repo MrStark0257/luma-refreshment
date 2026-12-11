@@ -47,7 +47,7 @@ function ProductCardImpl({ product, index = 0 }: { product: Product; index?: num
           '--c-accent': c.accent,
           '--c-deep': c.deep,
           '--c-liquid': c.liquid,
-          '--c-wash': mix(c.liquid, '#ffffff', 0.55),
+          '--c-wash': mix(c.liquid, '#ffffff', 0.28),
           '--d': `${(index % 4) * 0.06}s`,
         } as React.CSSProperties
       }

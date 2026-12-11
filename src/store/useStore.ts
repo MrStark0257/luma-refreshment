@@ -17,6 +17,25 @@ export interface CartLine {
   qty: number
 }
 
+/** Keep only saved items that still exist, so stale data can't break a page. */
+function sanitize(saved: unknown): Partial<Pick<State, 'cart' | 'liked' | 'compare' | 'recent'>> {
+  if (!saved || typeof saved !== 'object') return {}
+  const s = saved as Record<string, unknown>
+  const ids = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && !!productById[x]) : [])
+  const cart = Array.isArray(s.cart)
+    ? (s.cart as CartLine[]).filter(
+        (l) =>
+          l &&
+          typeof l.id === 'string' &&
+          Number.isInteger(l.size) &&
+          Number.isInteger(l.qty) &&
+          l.qty > 0 &&
+          !!findProduct(l.id)?.sizes[l.size],
+      ).map((l) => ({ id: l.id, size: l.size, qty: Math.min(99, l.qty) }))
+    : []
+  return { cart, liked: ids(s.liked), compare: ids(s.compare).slice(0, 3), recent: ids(s.recent).slice(0, 8) }
+}
+
 interface State {
   // theme
   theme: { accent: string; deep: string; liquid: string; glow: string }
@@ -31,6 +50,7 @@ interface State {
   clear: () => void
   openCart: (open: boolean) => void
   bump: number // increments on every add (drives badge pop)
+  lastAdded: string | null // id of the drink just added (colours the fly-to-bag drop)
 
   // compare + wishlist
   compare: string[]
@@ -57,23 +77,33 @@ interface State {
   // menu
   menuOpen: boolean
   setMenu: (open: boolean) => void
+
+  // optional interface sounds (off by default)
+  sound: boolean
+  setSound: (on: boolean) => void
 }
 
 export const useStore = create<State>()(
   persist(
     (set, get) => ({
       theme: { accent: '#19c2a0', deep: '#0c5c52', liquid: '#bff3e6', glow: '#8ff0d8' },
-      setTheme: (t) => set({ theme: { ...get().theme, ...t } }),
+      setTheme: (t) => {
+        // called from scroll handlers: only update (and restyle the page) when a colour really changes
+        const cur = get().theme
+        if ((Object.keys(t) as (keyof State['theme'])[]).every((k) => t[k] === cur[k])) return
+        set({ theme: { ...cur, ...t } })
+      },
 
       cart: [],
       cartOpen: false,
       bump: 0,
+      lastAdded: null,
       add: (id, size = 0, qty = 1, quiet = false) => {
         const cart = get().cart.slice()
         const i = cart.findIndex((l) => l.id === id && l.size === size)
         if (i >= 0) cart[i] = { ...cart[i], qty: Math.min(99, cart[i].qty + qty) }
         else cart.push({ id, size, qty })
-        set({ cart, bump: get().bump + 1 })
+        set({ cart, bump: get().bump + 1, lastAdded: id })
         if (!quiet) get().say(`${findProduct(id)?.name ?? 'Item'} added to your bag`)
       },
       setQty: (id, size, qty) =>
@@ -116,10 +146,21 @@ export const useStore = create<State>()(
 
       menuOpen: false,
       setMenu: (menuOpen) => set({ menuOpen }),
+
+      sound: false,
+      setSound: (sound) => set({ sound }),
     }),
     {
       name: 'luma-demo',
-      partialize: (s) => ({ cart: s.cart, liked: s.liked, compare: s.compare, recent: s.recent }),
+      version: 1,
+      partialize: (s) => ({ cart: s.cart, liked: s.liked, compare: s.compare, recent: s.recent, sound: s.sound }),
+      // saved data may be from an older catalogue: drop what no longer exists
+      merge: (saved, current) => ({
+        ...current,
+        ...sanitize(saved),
+        sound: !!(saved as { sound?: unknown } | null)?.sound,
+      }),
+      migrate: (saved) => saved as State,
     },
   ),
 )

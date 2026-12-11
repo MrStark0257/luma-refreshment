@@ -1,0 +1,385 @@
+/* =================================================================
+   DELIGHT LAYER
+   Page wipe · fly-to-bag · cursor · sound toggle · wave edges ·
+   bubbles · headline weight · colour below the fold · living footer.
+   Everything that moves is switched off for reduced motion.
+================================================================= */
+
+/* ---------- 4. Page transition ---------- */
+.wipe {
+  position: fixed;
+  inset: 0;
+  z-index: 160; /* over the nav (100) and toast (110), under modals and the bag (120+ are closed on navigation) */
+  pointer-events: none;
+}
+.wipe-layer {
+  position: absolute;
+  inset: 0;
+  animation: wipeUp 0.95s var(--ease-liquid) both;
+}
+.wipe-accent {
+  background: var(--accent);
+  color: var(--accent);
+}
+.wipe-deep {
+  background: var(--deep);
+  color: var(--deep);
+  animation-delay: 0.12s;
+}
+.wipe-edge {
+  position: absolute;
+  top: calc(100% - 1px);
+  left: 0;
+  width: 100%;
+  height: clamp(50px, 12vh, 140px);
+  fill: currentColor;
+}
+@keyframes wipeUp {
+  0%,
+  12% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(calc(-100% - clamp(50px, 12vh, 140px) - 2px));
+  }
+}
+
+/* ---------- 6. Add to bag ---------- */
+.fly-drop {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 450;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.85), transparent 42%), var(--c);
+  box-shadow: 0 6px 16px -4px color-mix(in srgb, var(--c) 70%, transparent);
+  pointer-events: none;
+  will-change: transform;
+}
+.nav-bag {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.nav-bag::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--fill, var(--accent));
+  border-radius: 45% 45% 0 0;
+  transform: translateY(102%);
+}
+.nav-bag.is-filling::before {
+  animation: bagFill 1.5s var(--ease-liquid);
+}
+.nav-bag.is-filling {
+  animation: bagPulse 0.6s var(--ease-splash);
+}
+@keyframes bagFill {
+  0% {
+    transform: translateY(102%);
+    border-radius: 45% 45% 0 0;
+  }
+  32%,
+  62% {
+    transform: translateY(0);
+    border-radius: 0;
+  }
+  100% {
+    transform: translateY(102%);
+    border-radius: 45% 45% 0 0;
+  }
+}
+@keyframes bagPulse {
+  40% {
+    transform: scale(1.08);
+  }
+}
+
+/* ---------- 8. Cursor companion ---------- */
+.cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 500;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+.cursor span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0;
+  transform: translate(-50%, -50%) translate(14px, 14px);
+  transition:
+    width 0.45s var(--ease-liquid),
+    height 0.45s var(--ease-liquid),
+    transform 0.45s var(--ease-liquid),
+    background-color 0.3s,
+    border-color 0.3s,
+    opacity 0.3s;
+}
+.cursor.is-on span {
+  opacity: 0.85;
+}
+.cursor[data-mode="link"] span {
+  width: 34px;
+  height: 34px;
+  background: transparent;
+  border: 1.5px solid var(--accent);
+  transform: translate(-50%, -50%);
+  opacity: 0.9;
+}
+.cursor[data-mode="view"] span,
+.cursor[data-mode="drag"] span {
+  width: 74px;
+  height: 74px;
+  background: var(--color-night);
+  transform: translate(-50%, -50%) translate(26px, 26px);
+  opacity: 1;
+}
+.cursor[data-mode="add"] span {
+  width: 54px;
+  height: 54px;
+  background: var(--accent);
+  color: var(--color-night);
+  font-size: 24px;
+  font-weight: 500;
+  transform: translate(-50%, -50%) translate(-34px, -30px);
+  opacity: 1;
+}
+.cursor.is-down span {
+  scale: 0.82;
+}
+
+/* ---------- 12. Sound toggle ---------- */
+.sound-toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  transition: background-color 0.3s;
+}
+.sound-toggle:hover {
+  background: rgba(11, 18, 32, 0.06);
+}
+.sound-toggle.is-on {
+  color: var(--accent);
+}
+.nav-on-dark .nav:not(.is-scrolled) .sound-toggle:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.footer .sound-toggle {
+  display: inline-flex;
+  width: auto;
+  height: auto;
+  gap: 8px;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.75;
+}
+.footer .sound-toggle:hover {
+  background: none;
+  opacity: 1;
+}
+@media (max-width: 900px) {
+  .nav .sound-toggle {
+    display: none; /* the footer has one on phones */
+  }
+}
+
+/* ---------- 5. Wave edges ---------- */
+.wave-edge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  z-index: 3;
+  height: clamp(26px, 4.5vw, 64px);
+  overflow: hidden;
+  pointer-events: none;
+}
+.wave-edge svg {
+  display: block;
+  width: 200%;
+  max-width: none;
+  height: 100%;
+  animation: waveSlide 16s linear infinite;
+}
+@keyframes waveSlide {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ---------- 9. Bubbles ---------- */
+.bubbles {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.bubbles i {
+  position: absolute;
+  bottom: -40px;
+  left: var(--x);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.75);
+  background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.1) 55%, transparent 70%);
+  opacity: 0;
+  animation: bubbleUp var(--t) linear var(--dl) infinite;
+  will-change: transform;
+}
+@keyframes bubbleUp {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.8;
+  }
+  85% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate(var(--dx), -115vh);
+    opacity: 0;
+  }
+}
+
+/* ---------- 7. Headlines swell from thin to bold ---------- */
+@keyframes weightIn {
+  from {
+    font-weight: 250;
+    letter-spacing: 0.01em;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  h1.display {
+    animation: weightIn 1.3s var(--ease-liquid) 0.1s both;
+  }
+  /* the Spectrum title re-mounts for every zone, so it swells each time */
+  .spec-copy > .spec-title {
+    animation:
+      fadeUp 0.8s var(--ease-liquid) 0.05s both,
+      weightIn 1.2s var(--ease-liquid) 0.05s both;
+  }
+  /* section headings swell as they scroll into view */
+  [data-reveal] h2.display {
+    font-weight: 250;
+    letter-spacing: 0.01em;
+    transition:
+      font-weight 1.2s var(--ease-liquid) 0.15s,
+      letter-spacing 1.2s var(--ease-liquid) 0.15s;
+  }
+  [data-reveal].is-in h2.display {
+    font-weight: 800;
+    letter-spacing: -0.04em;
+  }
+}
+
+/* ---------- 10. Colour below the fold ---------- */
+.pdp {
+  background: linear-gradient(
+    180deg,
+    var(--color-ice) 0,
+    var(--color-ice) 95svh,
+    color-mix(in srgb, var(--p-liquid) 22%, var(--color-ice)) calc(95svh + 40vh),
+    color-mix(in srgb, var(--p-liquid) 14%, var(--color-ice)) 80%,
+    var(--color-ice) 100%
+  );
+}
+.shop {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 11%, var(--color-ice)) 0, var(--color-ice) 70vh);
+  transition: background-color 0.6s;
+}
+.coll {
+  background: linear-gradient(
+    180deg,
+    var(--color-ice) 0,
+    var(--color-ice) 55vh,
+    color-mix(in srgb, var(--a) 14%, var(--color-ice)) 90vh,
+    color-mix(in srgb, var(--a) 6%, var(--color-ice)) 85%,
+    var(--color-ice) 100%
+  );
+}
+
+/* ---------- 11. Living footer: LUMA fills like a glass ---------- */
+@property --lvl {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 0%;
+}
+.footer-word {
+  --lvl: 0%;
+  transition: --lvl 2.2s var(--ease-liquid) 0.2s;
+}
+.footer-word.is-full {
+  --lvl: 56%;
+}
+.footer-word span {
+  /* the box is stretched a little so the fill covers the whole letter */
+  padding-block: 0.14em;
+  margin-block: -0.14em;
+  color: transparent;
+  background: linear-gradient(
+    to top,
+    var(--fill, var(--c)) 0,
+    var(--fill, var(--c)) calc(var(--lvl) + var(--k) * 30%),
+    color-mix(in srgb, var(--fill, var(--c)) 55%, #fff) calc(var(--lvl) + var(--k) * 30% + 0.6%),
+    #1b2538 calc(var(--lvl) + var(--k) * 30% + 1.6%)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.footer-filled {
+  margin: 10px 0 0;
+  text-align: right;
+  font-size: 15px;
+  opacity: 0.7;
+}
+.footer-filled b {
+  color: var(--fill);
+  font-weight: inherit;
+}
+
+/* ---------- Reduced motion: keep the look, drop the movement ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .wave-edge svg,
+  .nav-bag.is-filling,
+  .nav-bag.is-filling::before {
+    animation: none;
+  }
+  .bubbles {
+    display: none;
+  }
+  .footer-word {
+    transition: none;
+  }
+}
