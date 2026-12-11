@@ -1,83 +1,166 @@
-# LUMA: The Refreshment Spectrum (demo)
+<div align="center">
 
-A frontend-only showcase site for a fictional beverage brand. No backend, database, auth, or payment: all data is static (`src/data/catalog.ts`) and the bag is stored in `localStorage`.
+# LUMA · The Refreshment Spectrum
 
-## Run
+**A premium, 3D-first showcase website for a fictional drinks brand.**
+
+Sodas, juices, energy drinks, sparkling and flavoured water, iced tea, lemonade,
+cold coffee, smoothies and mocktails: 31 drinks, each built as a live 3D product
+you can scroll through, spin, pour and mix.
+
+![React](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
+![three.js](https://img.shields.io/badge/three.js-r187-000000?logo=threedotjs&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white)
+![Frontend only](https://img.shields.io/badge/backend-none-2ea44f)
+
+![The Spectrum stage: Cola Noir can in the Fizz zone](docs/screenshots/spectrum.jpg)
+
+</div>
+
+> **Demo project.** There is no backend, database, login or payment. Every product
+> is static data, and the bag, favourites and compare list live in your browser.
+
+---
+
+## Highlights
+
+- **Real 3D products, no downloaded models.** Cans, bottles, jars, cups, glasses
+  and coupes are generated in code (lathe profiles), with ring-pull lids, ribbed
+  caps, straws, sleeves and rim garnishes.
+- **Packaging painted at runtime.** Every label (brand, flavour, badges, tasting
+  notes, nutrition panel, barcode) is drawn on a canvas from the product data,
+  including hand-drawn fruit and leaf illustrations.
+- **A scroll story on the home page.** Hero slider, then the Spectrum (6 mood
+  zones), an ingredient burst that reacts to scroll speed, and a pour scene
+  where the bottle tips and fills a glass as you scroll.
+- **Live liquid.** The liquid stays level when a vessel tilts, wobbles when it
+  moves, and fizzy drinks get rising bubbles.
+- **Mix Lab.** Pick a base and up to three flavours and watch your drink build
+  in 3D. Every mix gets its own name, label, price and share link.
+- **A full shop.** Category, tag and text filters, sorting, quick view, compare
+  up to 3 drinks side by side, favourites, recently viewed, bag and a demo
+  checkout.
+- **Product photos from the 3D models.** Shop cards and lists show snapshots of
+  the same 3D drinks, taken in the browser and cached, so every page matches.
+- **Responsive and light.** Tested at phone, tablet and desktop sizes. The 3D
+  chunk is lazy-loaded, canvases pause when off-screen, and resolution adapts
+  to the frame rate. Without WebGL, everything falls back to SVG artwork.
+
+## Screenshots
+
+| The pour | The shop |
+| --- | --- |
+| ![Pour scene: a bottle filling a glass as you scroll](docs/screenshots/pour.jpg) | ![Shop grid with 3D product photos](docs/screenshots/shop.jpg) |
+
+| Mix Lab |
+| --- |
+| ![Mix Lab: build your own drink in 3D](docs/screenshots/mix-lab.jpg) |
+
+## Getting started
+
+You need [Node.js](https://nodejs.org) 20.19 or newer.
 
 ```bash
+git clone https://github.com/MrStark0257/luma-refreshment.git
+cd luma-refreshment
 npm install
-npm run dev      # http://localhost:5173
-npm run build    # static site in dist/ (hash routing: host anywhere)
+npm run dev
 ```
 
-## Stack
+Then open http://localhost:5173.
 
-Vite · React 19 · TypeScript · Tailwind v4 (tokens) + plain CSS · zustand · GSAP + ScrollTrigger · Lenis · three.js / react-three-fiber + drei
-
-## Structure
-
-```
-src/
-  data/        catalog (6 zones, 10 categories, 31 products), Mix Lab
-               options + mix encoding, types
-  store/       zustand store: theme, bag, favourites, compare, toast
-  lib/         smooth scroll, colour + format helpers, reveal/theme hooks
-  components/  Nav, MobileMenu, CartDrawer, Footer, Toast, ProductCard,
-               VesselArt (SVG vessels), GarnishArt (SVG garnish), Icon, Logo
-  three/       3D layer: rig (scroll → pose), lathe profiles for 7 vessel
-               shapes, canvas-painted labels, liquid/glass/bubble shaders,
-               Vessel3D, SwapVessel (drain → spin → refill), HomeScene
-               (fixed canvas), ProductViewer (drag to spin), Lighting,
-               Burst + ingredients (3D fruit/leaves/ice), Pour (stream
-               shader, filling glass, splash), MixScene (Mix Lab glass)
-  pages/       Home, Shop, ProductPage, Collection, MixLab, About,
-               Contact, Checkout (demo), NotFound
-  styles/      global tokens, layout, components, pages
-```
-
-## Roadmap
-
-1. ✅ Foundation: tokens, data, routing, nav, bag, footer, pages
-2. ✅ 3D core: shared canvas, procedural vessels, liquid shader, scroll rig, Spectrum stage, product viewer
-3. ✅ Home scroll story: preloader, ingredient burst, pour, Mix Lab
-4. ✅ Shop extras: compare dock + side-by-side modal, quick view, saved filter, recently viewed
-5. ✅ Supporting pages: About (process story, stats), Contact (map, FAQ), collection showcases, 404
-6. ✅ Responsive + performance: overflow sweep at 375/768/1440, off-screen canvases pause, resolution adapts to frame rate
-7. ✅ Polish: per-page titles, share meta, no-JS message
-
-## 3D notes
-
-- No model or HDR downloads: every vessel is a lathe profile (`src/three/profiles.ts`) and lighting is built from drei light-formers.
-- The 3D chunk is lazy-loaded; an SVG poster shows first, and remains the fallback when WebGL isn't available.
-- The liquid stays level in world space when a vessel tilts, and wobbles when it moves.
-- The home canvas stops rendering and hides itself after the Spectrum stage.
-- Home story order: hero → Spectrum (6 zones) → ingredient burst → pour → rest of the page. Each stage writes its progress into `RIG`; one fixed canvas reads it.
-- Mix Lab blends live entirely in the URL (`#/mix-lab?m=…`) and in cart ids (`mix-…`), so they survive reloads and share links with no backend.
-- The preloader shows once per browser session (sessionStorage).
-
-## What's in the demo
-
-| Page | Highlights |
+| Command | What it does |
 | --- | --- |
-| Home `#/` | Preloader, 3D hero slider, Spectrum stage (6 zones), ingredient burst, scroll-driven pour |
-| Shop `#/shop` | Category, tag, search and sort filters; saved filter; quick view; compare up to 3 |
-| Product `#/product/:id` | Drag-to-spin 3D drink, sizes, nutrition scaled by size, related + recently viewed |
-| Collections `#/collections/:zone` | One page per mood with stats and showcase |
-| Mix Lab `#/mix-lab` | Build a drink in 3D; share link; goes into the bag |
-| About, Contact, Checkout | Story and process, map + FAQ, demo checkout (no payment) |
+| `npm run dev` | Start the dev server with hot reload |
+| `npm run build` | Type-check and build the static site into `dist/` |
+| `npm run preview` | Serve the built `dist/` locally |
+| `npm run typecheck` | Run the TypeScript checks only |
 
-Everything is static: no backend, no accounts, no payments. The bag, favourites, compare list and recently viewed are saved in the browser (`localStorage`).
+## Pages
+
+| Page | Route | What's there |
+| --- | --- | --- |
+| Home | `#/` | Preloader, 3D hero slider, Spectrum, ingredient burst, pour, line-up |
+| Shop | `#/shop` | Filters, search, sort, quick view, compare, favourites |
+| Product | `#/product/:id` | Drag-to-spin 3D drink, sizes, nutrition, related drinks |
+| Collections | `#/collections/:zone` | One page per mood: Still, Fresh, Fizz, Brew, Charge, Social |
+| Mix Lab | `#/mix-lab` | Build a drink in 3D, share it, add it to the bag |
+| Story | `#/about` | Brand story and process |
+| Contact | `#/contact` | Map, FAQ and contact form (demo) |
+| Checkout | `#/checkout` | Demo checkout, no payment taken |
+
+The site uses hash routing, so it runs on any static host without server rules.
+
+## Tech stack
+
+| Area | Tools |
+| --- | --- |
+| App | React 19, TypeScript, React Router |
+| 3D | three.js, React Three Fiber, drei, custom GLSL shaders |
+| Motion | GSAP + ScrollTrigger, Lenis smooth scroll |
+| Styling | Tailwind CSS v4 tokens + hand-written CSS |
+| State | zustand (saved to `localStorage`) |
+| Build | Vite |
+| Fonts | Unbounded, Manrope, Instrument Serif (self-hosted via Fontsource) |
+
+## Project structure
+
+```text
+src/
+├── data/         31 products, 10 categories, 6 zones, Mix Lab options
+├── store/        bag, favourites, compare, recently viewed, theme, toasts
+├── lib/          smooth scroll, product photo cache, colour and format helpers
+├── components/   nav, cards, quick view, compare, cart drawer, Spectrum, stages
+├── pages/        Home, Shop, Product, Collection, Mix Lab, About, Contact, Checkout
+├── three/        the 3D layer
+│   ├── profiles.ts     vessel shapes (can, slim can, bottle, jar, cup, glass, coupe)
+│   ├── parts.ts        can lids, ring-pulls, ribbed caps
+│   ├── labels.ts       runtime-painted packaging
+│   ├── art2d.ts        fruit and leaf illustrations for labels
+│   ├── materials.ts    glass, liquid, metal and bubble materials
+│   ├── Vessel3D.tsx    one drink, fully assembled
+│   ├── HomeScene.tsx   the fixed home canvas driven by scroll
+│   ├── Burst.tsx       ingredient burst
+│   ├── Pour.tsx        pour stream and filling glass
+│   ├── MixScene.tsx    Mix Lab glass
+│   └── ShotStudio.tsx  takes product photos for cards
+└── styles/       tokens, layout, components, pages
+```
+
+## How it works
+
+- **One canvas for the home story.** Each scroll stage writes its progress into a
+  shared `RIG` object, and a single fixed canvas reads it every frame to pose the
+  drink. The canvas stops rendering once you scroll past the story.
+- **Mixes need no server.** A Mix Lab drink is encoded in the URL
+  (`#/mix-lab?m=…`) and in its bag id, so it survives reloads and share links.
+- **Product photos.** A hidden canvas photographs each 3D drink once and keeps the
+  image in the browser cache. If you change how products look, bump `VERSION` in
+  `src/lib/shots.ts` so the photos are retaken.
 
 ## Deploy
 
-`npm run build` and upload `dist/` to any static host (Netlify, Vercel, GitHub Pages, S3). Hash routing means no server rewrites are needed.
+```bash
+npm run build
+```
+
+Upload the `dist/` folder to any static host: Netlify, Vercel, GitHub Pages,
+Cloudflare Pages or S3.
 
 ## Browser support
 
-Tested in Chromium at 375, 768 and 1440 px widths. Without WebGL every 3D scene falls back to its SVG illustration. Not yet tested on Safari or real phones.
+Tested in Chromium-based browsers at 375, 768, 914, 1100 and 1440 px widths.
+Without WebGL every 3D scene shows its SVG illustration instead. Not yet tested
+on Safari or on real phones.
 
-## Product models and photos
+## Contributors
 
-- Every drink is a procedural 3D model (`src/three/`): can ends with a ring-pull, ribbed bottle caps, thick-based glasses, kraft sleeves on coffee cups, condensation drops, and labels painted at runtime (`labels.ts`, illustrations in `art2d.ts`).
-- Shop cards, quick view, compare and the bag show **photos of those 3D models**, taken in the browser by a hidden studio canvas (`three/ShotStudio.tsx`) and kept in the browser cache. After changing how products look, bump `VERSION` in `src/lib/shots.ts` so the photos are retaken.
-- Without WebGL, the flat SVG drawings (`components/VesselArt.tsx`) are used instead.
+- [@MrStark0257](https://github.com/MrStark0257)
+- [@sanchitsharma217-arch](https://github.com/sanchitsharma217-arch)
+
+---
+
+<div align="center">
+<sub>LUMA is a fictional brand made for this demo. All products, prices and nutrition values are made up.</sub>
+</div>
