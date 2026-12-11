@@ -4,8 +4,6 @@
 
 **A premium, 3D-first showcase website for a fictional drinks brand.**
 
-**Live site:** https://sanchitsharma217-arch.github.io/luma-refreshment/
-
 Sodas, juices, energy drinks, sparkling and flavoured water, iced tea, lemonade,
 cold coffee, smoothies and mocktails: 31 drinks, each built as a live 3D product
 you can scroll through, spin, pour and mix.
