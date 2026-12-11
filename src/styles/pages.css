@@ -56,7 +56,8 @@
   z-index: -1;
   font-size: clamp(90px, 21vw, 360px);
   color: var(--h-accent);
-  opacity: 0.9;
+  /* a soft watermark, so the headline in front reads first */
+  opacity: 0.22;
   white-space: nowrap;
   transform: translate(-50%, -50%);
   -webkit-text-stroke: 0;
