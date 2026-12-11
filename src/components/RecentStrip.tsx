@@ -14,7 +14,7 @@ export function RecentStrip({ ids }: { ids: string[] }) {
       <ul className="recent-list" data-lenis-prevent>
         {items.map((r) => (
           <li key={r.id}>
-            <Link to={`/product/${r.id}`} style={{ '--c': mix(r.colors.liquid, '#fff', 0.5) } as React.CSSProperties}>
+            <Link to={`/product/${r.id}`} style={{ '--c': mix(r.colors.liquid, '#fff', 0.25) } as React.CSSProperties}>
               <VesselArt product={r} bubbles={false} />
               <span>
                 <strong>{r.name}</strong>

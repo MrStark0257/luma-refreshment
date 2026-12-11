@@ -44,7 +44,7 @@ export function QuickView() {
   return (
     <div className={`qv ${open ? 'is-open' : ''}`} aria-hidden={!open}>
       <div className="qv-scrim" onClick={close} />
-      <div className="qv-panel" role="dialog" aria-modal="true" aria-label={`${p.name} quick view`} style={{ '--c': p.colors.liquid, '--a': p.colors.accent, '--w': mix(p.colors.liquid, '#fff', 0.55) } as React.CSSProperties}>
+      <div className="qv-panel" role="dialog" aria-modal="true" aria-label={`${p.name} quick view`} style={{ '--c': p.colors.liquid, '--a': p.colors.accent, '--w': mix(p.colors.liquid, '#fff', 0.28) } as React.CSSProperties}>
         <div className="qv-visual">
           <span className="qv-big display" aria-hidden>
             {p.name.split(' ')[0]}

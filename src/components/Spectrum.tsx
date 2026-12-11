@@ -5,8 +5,38 @@ import { CATEGORIES, ZONES, productById, productsInZone } from '../data/catalog'
 import { useStore } from '../store/useStore'
 import { RIG } from '../three/rig'
 import { price } from '../lib/format'
+import { mix } from '../lib/color'
 import { VesselArt } from './VesselArt'
 import { Icon } from './Icon'
+import { Bubbles } from './Liquid'
+
+/**
+ * Dual-tone zones: a deep shade of the zone's own colour replaces black for
+ * text and buttons, and the background blends two related hues.
+ * Charge is not listed: it keeps its dark stage.
+ */
+const DUO: Partial<Record<string, { deep: string; from: string; to: string }>> = {
+  still: { deep: '#0d4a36', from: '#c4ecd3', to: '#e7f3b0' }, // mint → soft lime
+  fresh: { deep: '#6b3200', from: '#ffd197', to: '#ffbfa8' }, // orange → coral peach
+  fizz: { deep: '#7d0f26', from: '#ffc9d3', to: '#ffb3a3' }, // pink → cherry coral
+  brew: { deep: '#4a2a0e', from: '#efd6b4', to: '#e9df9f' }, // latte → tea gold
+  social: { deep: '#5a1320', from: '#ffc4b2', to: '#ffc3da' }, // coral → sunset rose
+}
+
+/** Stage background: two-hue blend for dual-tone zones, the zone's own wash otherwise. */
+const zoneBg = (z: (typeof ZONES)[number]) => {
+  const duo = DUO[z.id]
+  if (duo)
+    return `radial-gradient(55% 65% at 72% 55%, rgba(255, 255, 255, 0.45), transparent 70%), radial-gradient(70% 80% at 100% 100%, ${duo.to}, transparent 70%), linear-gradient(150deg, ${duo.from}, ${mix(duo.from, duo.to, 0.55)})`
+  return `radial-gradient(60% 70% at 72% 55%, ${z.glow}, transparent 70%), linear-gradient(160deg, ${z.wash[0]}, ${z.wash[1]})`
+}
+
+/** Page accent while a zone is on stage. Still follows its featured drink's green, like its background. */
+const zoneTheme = (z: (typeof ZONES)[number]) => {
+  if (z.id !== 'still') return { accent: z.accent, deep: z.deep, liquid: z.liquid, glow: z.glow }
+  const c = productById[ZONE_PRODUCT.still].colors
+  return { accent: c.accent, deep: c.deep, liquid: c.liquid, glow: c.liquid }
+}
 
 /** The drink that represents each zone in 3D. One of each vessel shape. */
 export const ZONE_PRODUCT: Record<string, string> = {
@@ -87,7 +117,7 @@ export function Spectrum({ onActive }: { onActive: (on: boolean) => void }) {
         active.current = on
         onActive(on)
       }
-      if (on) setTheme({ accent: z.accent, deep: z.deep, liquid: z.liquid, glow: z.glow })
+      if (on) setTheme(zoneTheme(z))
     }
     check()
     window.addEventListener('scroll', check, { passive: true })
@@ -98,15 +128,21 @@ export function Spectrum({ onActive }: { onActive: (on: boolean) => void }) {
   const dark = z.id === 'charge'
 
   return (
-    <section ref={ref} className={`spec ${dark ? 'is-dark' : ''}`} aria-label="The refreshment spectrum">
+    <section
+      ref={ref}
+      className={`spec ${dark ? 'is-dark' : ''} ${DUO[z.id] ? 'is-duo' : ''}`}
+      style={DUO[z.id] ? ({ '--duo-deep': DUO[z.id]!.deep } as React.CSSProperties) : undefined}
+      aria-label="The refreshment spectrum"
+    >
       <div className="spec-sticky">
         {ZONES.map((zz, k) => (
           <div
             key={zz.id}
             className="spec-bg"
-            style={{ opacity: k === zi ? 1 : 0, background: `radial-gradient(60% 70% at 72% 55%, ${zz.glow}, transparent 70%), linear-gradient(160deg, ${zz.wash[0]}, ${zz.wash[1]})` }}
+            style={{ opacity: k === zi ? 1 : 0, background: zoneBg(zz) }}
           />
         ))}
+        {(z.id === 'fizz' || z.id === 'charge') && <Bubbles key={`b${z.id}`} count={20} />}
         <div className="spec-giant display" key={`g${z.id}`} aria-hidden>
           {z.name}
         </div>

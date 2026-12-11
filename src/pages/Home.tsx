@@ -12,6 +12,7 @@ import { ProductCard } from '../components/ProductCard'
 import { Icon } from '../components/Icon'
 import { Spectrum } from '../components/Spectrum'
 import { BurstStage, PourStage } from '../components/Stages'
+import { Bubbles, WaveEdge } from '../components/Liquid'
 import { RIG } from '../three/rig'
 import { hasWebGL, isMobileView } from '../lib/webgl'
 
@@ -108,6 +109,7 @@ export default function Home() {
         <div className="hero-wash" />
         <div className="hero-blob hero-blob-a" />
         <div className="hero-blob hero-blob-b" />
+        {p.fizz >= 0.5 && <Bubbles key={`b${p.id}`} count={14} />}
 
         <div className="hero-name display" aria-hidden key={`n${p.id}`} style={{ '--dir': dir } as React.CSSProperties}>
           {p.name.split(' ')[0]}
@@ -181,6 +183,8 @@ export default function Home() {
         <div className="hero-scroll eyebrow" aria-hidden>
           <span /> scroll the spectrum
         </div>
+        {/* flows into the Spectrum, which opens on Still's mint */}
+        <WaveEdge fill="#c4ecd3" />
       </section>
 
       {/* ================= SPECTRUM (pinned, 3D) ================= */}

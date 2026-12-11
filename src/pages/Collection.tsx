@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { usePageTitle } from '../lib/usePageTitle'
 import { CATEGORIES, ZONES, productsInZone, zoneById } from '../data/catalog'
@@ -8,6 +9,7 @@ import { ProductCard } from '../components/ProductCard'
 import { VesselArt } from '../components/VesselArt'
 import { Icon } from '../components/Icon'
 import NotFound from './NotFound'
+import { Bubbles, WaveEdge } from '../components/Liquid'
 
 export default function Collection() {
   const { zone: zid = '' } = useParams()
@@ -15,13 +17,19 @@ export default function Collection() {
   usePageTitle(z ? `${z.name} collection` : 'Not found')
   useTheme(z?.accent ?? '#19c2a0', z?.deep ?? '#0c5c52', z?.liquid ?? '#bff3e6', z?.glow)
   useReveal(zid)
+  const dark = z?.id === 'charge'
+  // light nav over the dark hero (the scrolled nav has its own light background)
+  useEffect(() => {
+    if (!dark) return
+    document.documentElement.classList.add('nav-on-dark')
+    return () => document.documentElement.classList.remove('nav-on-dark')
+  }, [dark])
   if (!z) return <NotFound />
   const list = productsInZone(z.id)
   const cats = CATEGORIES.filter((c) => c.zone === z.id)
   const k = ZONES.findIndex((x) => x.id === z.id)
   const prev = ZONES[(k + ZONES.length - 1) % ZONES.length]
   const next = ZONES[(k + 1) % ZONES.length]
-  const dark = z.id === 'charge'
   const show = list.slice(0, 3)
   const avg = (f: (n: (typeof list)[number]) => number) => Math.round(list.reduce((s, p) => s + f(p), 0) / list.length)
   const from = Math.min(...list.map((p) => p.sizes[0].price))
@@ -29,6 +37,7 @@ export default function Collection() {
   return (
     <div className={`coll ${dark ? 'is-dark' : ''}`} style={{ '--w0': z.wash[0], '--w1': z.wash[1], '--a': z.accent } as React.CSSProperties}>
       <section className="coll-hero noise">
+        {(z.id === 'fizz' || z.id === 'charge') && <Bubbles key={`bubbles-${z.id}`} count={18} />}
         <div className="container">
           <div className="coll-steps" role="tablist" aria-label="Spectrum zones">
             {ZONES.map((x) => (
@@ -73,6 +82,7 @@ export default function Collection() {
             <VesselArt key={p.id} product={p} className={`coll-v coll-v${i}`} />
           ))}
         </div>
+        <WaveEdge />
       </section>
       <section className="container coll-list">
         <div className="pgrid">

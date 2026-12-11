@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom'
 import { cartCount, useStore } from '../store/useStore'
 import { Logo } from './Logo'
 import { Icon } from './Icon'
+import { SoundToggle } from './Delight'
 
 export const NAV_LINKS = [
   { to: '/', label: 'Home', end: true },
@@ -71,6 +72,7 @@ export function Nav() {
           ))}
         </nav>
         <div className="nav-actions">
+          <SoundToggle />
           <Link to="/shop" className="nav-icon" aria-label="Search the shop">
             <Icon name="search" />
           </Link>

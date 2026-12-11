@@ -8,6 +8,7 @@ import { Preloader } from './Preloader'
 import { CompareDock } from './Compare'
 import { QuickView } from './QuickView'
 import { Footer } from './Footer'
+import { Cursor, FlyToBag, PageWipe } from './Delight'
 import { scrollToTop, startSmoothScroll } from '../lib/smoothScroll'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useShotQueue } from '../lib/shots'
@@ -53,6 +54,9 @@ export function Layout() {
       <QuickView />
       <Toast />
       <Preloader />
+      <PageWipe />
+      <FlyToBag />
+      <Cursor />
       {studio && (
         <Suspense fallback={null}>
           <ShotStudio />

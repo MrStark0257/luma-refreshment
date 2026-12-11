@@ -96,7 +96,7 @@ function CompareModal({ open, items, onClose }: { open: boolean; items: Product[
           {/* product heads */}
           <div className="ctable-label" />
           {items.map((p) => (
-            <div key={p.id} className="ccol-head" style={{ '--c': p.colors.liquid, '--w': mix(p.colors.liquid, '#fff', 0.6) } as React.CSSProperties}>
+            <div key={p.id} className="ccol-head" style={{ '--c': p.colors.liquid, '--w': mix(p.colors.liquid, '#fff', 0.32) } as React.CSSProperties}>
               <button className="ccol-x" onClick={() => toggle(p.id)} aria-label={`Remove ${p.name}`}>
                 <Icon name="close" size={14} />
               </button>

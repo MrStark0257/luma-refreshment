@@ -92,13 +92,14 @@ export default function Checkout() {
         <ul>
           {cart.map((l) => {
             const p = findProduct(l.id)
-            if (!p) return null
+            const s = p?.sizes[l.size]
+            if (!p || !s) return null
             return (
               <li key={`${l.id}:${l.size}`}>
                 <span>
-                  {l.qty} × {p.name} <small className="muted">({p.sizes[l.size].ml} ml)</small>
+                  {l.qty} × {p.name} <small className="muted">({s.ml} ml)</small>
                 </span>
-                <span>{price(p.sizes[l.size].price * l.qty)}</span>
+                <span>{price(s.price * l.qty)}</span>
               </li>
             )
           })}
